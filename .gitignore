@@ -1,0 +1,11 @@
+# macOS が作るファイル
+.DS_Store
+
+# Artifact の元のファイル（公開サイトに載せない）
+artifact/
+
+# 作業用のフォルダ
+_tmp/
+
+# Python が作るファイル
+__pycache__/

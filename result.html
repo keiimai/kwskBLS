@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later / Copyright 2023-2026 keiimai -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title data-label="resultPageTitle">川崎ECCトレーニングサイト BLS計測結果 ver1.0</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/result.css" />
+  <script src="js/layout.js"></script>
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="theme-color" content="#0c5aa6" />
+</head>
+
+<body class="result-page">
+  <div class="page">
+    <header class="page-top">
+      <a href="./" class="back-link" data-label="backToTimer">計測画面へ</a>
+      <div class="page-heading">
+        <h1 id="page-title" data-label="resultTitle">BLS 計測結果</h1>
+        <span id="page-meta" class="page-meta num"></span>
+      </div>
+      <div class="page-buttons">
+        <button type="button" id="button-handoff" data-label="handoffButton" hidden>結果を渡す</button>
+        <button type="button" id="button-list" data-label="list" hidden>一覧</button>
+        <button type="button" id="button-clear" data-label="clearList" hidden>一覧を消去</button>
+        <button type="button" id="button-layout" hidden>スマホ版へ</button>
+        <button type="button" id="button-share" data-label="share" aria-label="アプリを共有" data-label-aria="shareApp">共有</button>
+        <button type="button" id="button-reset" data-label="reset">リセット</button>
+      </div>
+    </header>
+
+    <main id="detail" hidden>
+      <ul id="summary" class="summary"></ul>
+
+      <section id="minute" class="minute">
+        <h2><span data-label="timeline">1分間の経過</span>
+          <span class="key"><i class="key-compress"></i><span data-label="keyCompress">圧迫</span></span>
+          <span class="key"><i class="key-pause"></i><span data-label="keyPause">中断</span></span>
+          <span class="key"><i class="key-long"></i><span id="key-long"></span></span>
+        </h2>
+        <div id="r-bar" class="r-bar"></div>
+        <div id="r-ticks" class="ticks num"></div>
+        <ol id="r-chips" class="chips num"></ol>
+      </section>
+
+      <section id="tempo" class="tempo">
+        <h2><span data-label="tempoTitle">テンポの推移（直近5回の移動平均）</span>
+          <span class="key"><i class="key-band"></i><span id="key-band"></span></span>
+          <span class="key"><i class="key-out"></i><span data-label="tempoOut">範囲外</span></span>
+        </h2>
+        <div id="t-plot" class="t-plot num"></div>
+        <div id="t-ticks" class="ticks num"></div>
+        <p id="t-empty" class="t-empty" data-label="tempoEmpty" hidden>5回続けた圧迫がありません。</p>
+      </section>
+    </main>
+
+    <section id="list" hidden>
+      <div id="list-cards" class="cards"></div>
+      <p id="list-hint" class="list-hint"></p>
+    </section>
+
+    <p id="notice" class="notice" hidden></p>
+
+    <footer class="page-footer"><span data-label="siteName">川崎ECCトレーニングサイト BLS計測器</span> <small>ver1.0</small></footer>
+  </div>
+
+  <div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-text" hidden>
+    <div class="ask-box">
+      <p id="ask-text" data-label="clearQuestion">結果の一覧を消去しますか？</p>
+      <button type="button" id="button-yes" data-label="clearYes">消去する</button>
+      <button type="button" id="button-no" data-label="clearNo">やめる</button>
+    </div>
+  </div>
+
+  <div id="share" class="share" role="dialog" aria-modal="true" aria-label="アプリを共有" data-label-aria="shareApp" hidden>
+    <p class="share-title" data-label="shareApp">アプリを共有</p>
+    <canvas id="share-qr" class="share-qr" role="img" aria-label="このアプリを開く QR コード" data-label-aria="qrLabel"></canvas>
+    <p id="share-url" class="share-url"></p>
+    <button type="button" class="share-close" data-label="close">閉じる</button>
+  </div>
+
+  <div id="handoff-overlay" class="qr-overlay" role="dialog" aria-modal="true" aria-label="結果を渡す" data-label-aria="handoffButton" hidden>
+    <p class="qr-heading" data-label="handoffButton">結果を渡す</p>
+    <p id="handoff-summary" class="handoff-summary num"></p>
+    <canvas id="handoff-qr" class="handoff-qr" role="img" aria-label="結果ページを開く図" data-label-aria="handoffQrLabel"></canvas>
+    <p class="qr-note" data-label="handoffNote">iPad などのカメラで読み取ると、
+大きな画面で結果が開きます。</p>
+    <p class="handoff-check" data-label="handoffCheck">開いた結果の終了時刻と回数が、
+上と同じか確かめてください。</p>
+    <p class="handoff-hint" data-label="handoffHint">カメラで読めない PC には、リンクを送ります。</p>
+    <input type="text" id="handoff-url" class="link-field qr-keep" readonly aria-label="結果ページのリンク" data-label-aria="handoffUrlLabel" />
+    <button type="button" id="handoff-send" class="handoff-send qr-keep"></button>
+    <p id="handoff-message" class="qr-note handoff-message" aria-live="polite"></p>
+    <button type="button" class="qr-close" data-label="close">閉じる</button>
+  </div>
+
+  <script src="js/timer.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/resultcode.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/handoff.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/result.js"></script>
+  <script src="js/offline.js"></script>
+</body>
+</html>

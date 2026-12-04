@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!--
+
+Copyright 2026 keiimai (https://github.com/keiimai)
+
+This program is free software:
+you can redistribute it and/or modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program
+(see the LICENSE file).
+If not, see <https://www.gnu.org/licenses/>.
+
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title data-label="pageTitle">川崎ECCトレーニングサイト BLS計測器 ver1.0</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="theme-color" content="#0c5aa6" />
+</head>
+
+<body>
+  <div id="app" class="app">
+    <header>
+      <h1><span data-label="appName">BLS計測器</span> <small>ver1.0</small></h1>
+      <div class="header-buttons">
+        <div class="modes" role="group" aria-label="胸骨圧迫のやり方" data-label-aria="modeGroup">
+          <button type="button" id="mode-302" aria-pressed="false" data-label="mode302">30:2</button>
+          <button type="button" id="mode-continuous" aria-pressed="true" aria-label="連続胸骨圧迫" data-label="modeContinuous" data-label-aria="modeContinuousLabel">連続</button>
+        </div>
+        <button type="button" id="button-sound" aria-pressed="false" aria-label="圧迫のクリック音" data-label-aria="soundLabel">圧迫音
+なし</button>
+        <button type="button" id="button-share" data-label="share" aria-label="アプリを共有" data-label-aria="shareApp">共有</button>
+        <button type="button" id="button-reset" data-label="reset">リセット</button>
+      </div>
+    </header>
+
+    <nav class="tiles" aria-label="項目" data-label-aria="items">
+      <button type="button" id="tile-pulse" class="tile" aria-current="true"><span id="label-pulse" class="tile-label">脈拍・呼吸</span><span class="tile-value num">–</span><span class="tile-state num"></span></button>
+      <button type="button" id="tile-compression" class="tile" aria-current="false"><span id="label-compression" class="tile-label">胸骨圧迫</span><span class="tile-value num">–</span><span class="tile-state num"></span></button>
+      <button type="button" id="tile-aed" class="tile" aria-current="false"><span id="label-aed" class="tile-label">AED</span><span class="tile-value num">–</span><span class="tile-state num"></span></button>
+      <button type="button" id="tile-resume" class="tile" aria-current="false"><span id="label-resume" class="tile-label">圧迫再開</span><span class="tile-value num">–</span><span class="tile-state num"></span></button>
+    </nav>
+
+    <main id="stage" class="stage view-pulse">
+      <div class="stage-head">
+        <h2 id="stage-title">脈拍・呼吸の確認</h2>
+      </div>
+
+      <div id="meter" class="meter">
+        <p class="big num"><span id="value">0.0</span><small id="unit">秒</small></p>
+        <p id="message" class="message num">5秒以上10秒以内</p>
+        <p id="note" class="note num"></p>
+        <div id="bar" class="bar bar-pulse" aria-hidden="true"><i id="bar-mark" hidden></i></div>
+      </div>
+
+      <ul id="rows" class="rows" hidden>
+        <li id="row-pulse"><span id="name-pulse" class="row-name"></span><span class="row-value num"></span><span id="note-pulse" class="row-note"></span><span class="row-state num"></span></li>
+        <li id="row-compression"><span id="name-compression" class="row-name"></span><span class="row-value num"></span><span id="note-compression" class="row-note"></span><span class="row-state num"></span></li>
+        <li id="row-cycles"><span id="name-cycles" class="row-name"></span><span class="row-value num"></span><span id="note-cycles" class="row-note"></span><span class="row-state num"></span></li>
+        <li id="row-breath"><span id="name-breath" class="row-name"></span><span class="row-value num"></span><span id="note-breath" class="row-note"></span><span class="row-state num"></span></li>
+        <li id="row-aed"><span id="name-aed" class="row-name"></span><span class="row-value num"></span><span id="note-aed" class="row-note"></span><span class="row-state num"></span></li>
+        <li id="row-resume"><span id="name-resume" class="row-name"></span><span class="row-value num"></span><span id="note-resume" class="row-note"></span><span class="row-state num"></span></li>
+      </ul>
+    </main>
+
+    <div class="controls">
+      <div id="side" class="side" hidden>
+        <button type="button" id="button-vent" class="num" hidden>換気開始</button>
+        <button type="button" id="button-side" class="num">AED到着</button>
+      </div>
+      <div id="result-buttons" class="result-buttons" hidden>
+        <button type="button" id="button-show-result" data-label="showResultButton">詳しい結果</button>
+        <button type="button" id="button-handoff" data-label="handoffButton">結果を渡す</button>
+      </div>
+      <div id="pad" class="pad">
+        <button type="button" id="button-main" class="tone-start"><span id="main-text">脈拍・呼吸確認開始</span><small id="main-hint"></small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-text" hidden>
+    <div class="ask-box">
+      <p id="ask-text" data-label="resetQuestion">計測結果を消去してリセットしますか？</p>
+      <button type="button" id="button-yes" data-label="resetYes">消去してリセット</button>
+      <button type="button" id="button-no" data-label="resetNo">やめる</button>
+    </div>
+  </div>
+
+  <div id="share" class="share" role="dialog" aria-modal="true" aria-label="アプリを共有" data-label-aria="shareApp" hidden>
+    <p class="share-title" data-label="shareApp">アプリを共有</p>
+    <canvas id="share-qr" class="share-qr" role="img" aria-label="このアプリを開く QR コード" data-label-aria="qrLabel"></canvas>
+    <p id="share-url" class="share-url"></p>
+    <button type="button" class="share-close" data-label="close">閉じる</button>
+  </div>
+
+  <div id="handoff-overlay" class="qr-overlay" role="dialog" aria-modal="true" aria-label="結果を渡す" data-label-aria="handoffButton" hidden>
+    <p class="qr-heading" data-label="handoffButton">結果を渡す</p>
+    <p id="handoff-summary" class="handoff-summary num"></p>
+    <canvas id="handoff-qr" class="handoff-qr" role="img" aria-label="結果ページを開く図" data-label-aria="handoffQrLabel"></canvas>
+    <p class="qr-note" data-label="handoffNote">iPad などのカメラで読み取ると、
+大きな画面で結果が開きます。</p>
+    <p class="handoff-check" data-label="handoffCheck">開いた結果の終了時刻と回数が、
+上と同じか確かめてください。</p>
+    <p class="handoff-hint" data-label="handoffHint">カメラで読めない PC には、リンクを送ります。</p>
+    <input type="text" id="handoff-url" class="link-field qr-keep" readonly aria-label="結果ページのリンク" data-label-aria="handoffUrlLabel" />
+    <button type="button" id="handoff-send" class="handoff-send qr-keep"></button>
+    <p id="handoff-message" class="qr-note handoff-message" aria-live="polite"></p>
+    <button type="button" class="qr-close" data-label="close">閉じる</button>
+  </div>
+
+  <script src="js/timer.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/resultcode.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/handoff.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/offline.js"></script>
+</body>
+</html>
